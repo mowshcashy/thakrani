@@ -105,6 +105,7 @@ function renderTimes() {
         ${esc(p.city)}
       </button>
     </div>
+    <section class="card sky" id="sky">${window.Sky.html(p, clock)}</section>
     <div class="home-row">
       <section class="card home-wird" id="homeWird"></section>
       <section class="card home-quick">
@@ -716,6 +717,9 @@ function tick() {
   const iq = iqamaInfo(state);
   const iqcd = document.getElementById('iqcd');
   if (iq && iqcd) iqcd.textContent = window.ZN.formatCountdown(iq.ts - Date.now());
+  // السماء: موضع الشمس/القمر يتحدّث كل نصف دقيقة
+  const sky = document.getElementById('sky');
+  if (sky && Date.now() - (tick.skyAt || 0) > 30000) { tick.skyAt = Date.now(); sky.innerHTML = window.Sky.html(state, clock); }
   // بطاقة الشريط الجانبي
   sideNext.innerHTML = `<div>القادمة</div>
     <div class="n">${esc(state.next.name)}</div>
