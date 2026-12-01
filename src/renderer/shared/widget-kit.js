@@ -31,8 +31,11 @@
       el.addEventListener('pointercancel', end);
       el.addEventListener('lostpointercapture', end);
     });
-    // القائمة اليمنى للنظام لا معنى لها في ودجت
-    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    // الزر الأيمن: قائمة تحكم الودجت (الحجم، الإخفاء، بقية الودجتات، الترتيب)
+    el.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (window.zn.widgetMenu) window.zn.widgetMenu();
+    });
   };
 
   /** كثافة الزجاج والثيم من الإعدادات — النص يبقى معتمًا مهما خفّت الخلفية. */

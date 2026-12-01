@@ -50,8 +50,9 @@
    * يحسب حجم الخط بحيث يتسع أطول سطر لعرض الصفحة، ثم يوزّع الكلمات على العرض كاملًا
    * (مثل المطبوع). يعاد استدعاؤه عند تغيّر عرض النافذة.
    */
-  function fit(root) {
+  function fit(root, opts = {}) {
     for (const page of root.querySelectorAll('.mpage')) {
+      page.style.maxWidth = '';
       const box = page.querySelector('.mp-lines');
       if (!box) continue;
       const W = box.clientWidth;
@@ -64,23 +65,44 @@
       const scale = page.classList.contains('special') ? 0.62 : 0.985;
       const fs = max ? Math.min(60, (20 * W * scale) / max) : 24;
       box.style.setProperty('--fs', fs.toFixed(2) + 'px');
+      // صفحة القراءة: تظهر كاملة بلا تمرير — نضيّق الصفحة حتى يسعها ارتفاع المساحة
+      if (opts.fill) {
+        // لوحة التسميع: تمتد حتى أسفل النافذة وتُمرَّر داخلها (الصفحة تبقى بحجم مقروء)
+        root.style.maxHeight = Math.max(260, window.innerHeight - root.getBoundingClientRect().top - 40) + 'px';
+      }
+      if (opts.fitHeight) {
+        // الرأس والتذييل لا يصغران بنفس النسبة، فنكرّر حتى تستقر (٣ مرات تكفي)
+        for (let pass = 0; pass < 3; pass++) {
+          // المتاح فعليًا حتى أسفل النافذة (ما فوق المساحة يختلف من شاشة لأخرى)
+          const room = window.innerHeight - root.getBoundingClientRect().top - 56;
+          root.style.maxHeight = Math.max(260, room) + 'px';
+          const avail = Math.min(root.clientHeight, room) - 58;
+          const h = page.offsetHeight;
+          if (avail <= 320 || h <= avail) break;
+          page.style.maxWidth = Math.max(300, Math.floor(page.offsetWidth * (avail / h) * 0.985)) + 'px';
+          const W2 = box.clientWidth;
+          const fs2 = max ? Math.min(60, (20 * W2 * scale) / max) : 24;
+          box.style.setProperty('--fs', fs2.toFixed(2) + 'px');
+        }
+      }
     }
   }
 
   let ro = null;
-  function autoFit(root) {
-    fit(root);
+  function autoFit(root, opts = {}) {
+    fit(root, opts);
     if (ro) ro.disconnect();
-    let lastW = root.clientWidth;
+    const keyOf = () => root.clientWidth + 'x' + (opts.fitHeight ? root.clientHeight : 0);
+    let lastW = keyOf();
     ro = new ResizeObserver(() => {
       // نعيد الضبط فقط عند تغيّر العرض (تغيّر الارتفاع سببه الضبط نفسه)
-      if (root.clientWidth === lastW) return;
-      lastW = root.clientWidth;
-      requestAnimationFrame(() => fit(root));
+      if (keyOf() === lastW) return;
+      lastW = keyOf();
+      requestAnimationFrame(() => fit(root, opts));
     });
     ro.observe(root);
     // الخط قد يكتمل تحميله بعد الرسم الأول
-    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => fit(root));
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => fit(root, opts));
   }
 
   window.MushafView = { html, fit, autoFit, BASMALA };

@@ -10,7 +10,7 @@
  */
 
 const path = require('path');
-const { BrowserWindow, screen, ipcMain } = require('electron');
+const { BrowserWindow, screen, ipcMain, Menu } = require('electron');
 const paths = require('./paths');
 const store = require('./store');
 const dragger = require('./dragger');
@@ -161,6 +161,7 @@ function create(kind) {
     maximizable: false,
     minimizable: false,
     hasShadow: false,
+    roundedCorners: false, // ويندوز ١١ يرسم إطارًا وخلفية حول النافذة الشفافة إن تُركت زواياه
     show: false,
     backgroundColor: '#00000000',
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: false },
@@ -343,6 +344,38 @@ function init(opts = {}) {
     if (onChange) onChange();
   });
   ipcMain.handle('widgets:arrange', () => arrange());
+
+  // قائمة الزر الأيمن على أي ودجت: تحكم كامل دون فتح الإعدادات
+  const NAMES = { prayer: 'مواقيت اليوم', ring: 'حلقة الصلاة القادمة', clock: 'الساعة والتاريخ', adhkar: 'الأذكار', ayah: 'آية', tasbeeh: 'المسبحة' };
+  const SIZE_NAMES = ['صغير', 'وسط', 'كبير', 'ضخم'];
+  ipcMain.on('widget:menu', (e) => {
+    const kind = kindOf(e.sender.id);
+    if (!kind || !opts.apply) return;
+    const cur = cfg(kind);
+    const menu = Menu.buildFromTemplate([
+      { label: NAMES[kind], enabled: false },
+      {
+        label: 'الحجم',
+        submenu: KINDS[kind].sizes.map((sz, i) => ({
+          label: SIZE_NAMES[i] || String(sz), type: 'radio', checked: (cur.size || KINDS[kind].def) === sz,
+          click: () => opts.apply({ widgets: { [kind]: { size: sz } } }),
+        })),
+      },
+      { label: 'إخفاء هذه الودجت', click: () => opts.apply({ widgets: { [kind]: { enabled: false } } }) },
+      { type: 'separator' },
+      {
+        label: 'الودجتات',
+        submenu: ORDER.map((k) => ({
+          label: NAMES[k], type: 'checkbox', checked: !!cfg(k).enabled,
+          click: (item) => opts.apply({ widgets: { [k]: { enabled: item.checked } } }),
+        })),
+      },
+      { label: 'ترتيب تلقائي', click: () => arrange() },
+      { type: 'separator' },
+      { label: 'إعدادات الودجتات…', click: () => opts.openApp && opts.openApp('settings') },
+    ]);
+    menu.popup({ window: BrowserWindow.fromWebContents(e.sender) });
+  });
   ipcMain.handle('widgets:reset', (e, kind) => KINDS[kind] && reset(kind));
 
   // تغيّرت الشاشات (دقة، شريط مهام، فصل شاشة) → أعِد كل ودجت إلى داخل الشاشة

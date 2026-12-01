@@ -55,6 +55,7 @@
 .hz-kpis b { font-size: 20px; }
 .hz-kpis span:last-child { font-size: 12px; color: var(--text-soft); }
 .hz-pace { font-size: 14px; font-weight: 800; }
+.hz-kpis b.hz-nostreak { font-size: 15px; }
 .hz-pace.ahead, .hz-pace.on { color: #12805a; }
 .hz-pace.behind { color: #c0392b; }
 .theme-dark .hz-pace.ahead, .theme-dark .hz-pace.on { color: #63d7a6; }
@@ -95,3 +96,14 @@
   .hz-grid { grid-template-columns: 1fr; }
   .hz-juz, .hz-juzpick { grid-template-columns: repeat(6, 1fr); }
 }
+
+/* محاذاة: البطاقتان المتجاورتان بنفس الارتفاع، والمحتوى السفلي يلتصق بالقاع */
+.hz-grid { align-items: stretch; }
+.hz-today, .hz-stats { display: flex; flex-direction: column; }
+.hz-stats .hz-week { margin-top: auto; padding-top: 12px; }
+.hz-today .hz-chips { margin-top: auto; padding-top: 10px; }
+.hz-chal { align-items: stretch; }
+.hz-ch { height: 100%; }
+.hz-ch-b { display: flex; flex-direction: column; }
+.hz-ch-b .hz-bar { margin-top: auto; }
+.hz-ch-b .tool-btn { align-self: flex-start; }

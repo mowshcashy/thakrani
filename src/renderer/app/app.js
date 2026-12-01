@@ -29,6 +29,7 @@ window.goRoute = (r) => go(r);
 function go(r) {
   if (route === 'tasmee' && r !== 'tasmee') window.Tasmee.leave();
   route = r;
+  main.scrollTop = 0; // كل صفحة تبدأ من أعلاها (كان التمرير يبقى من الصفحة السابقة)
   [...nav.querySelectorAll('button')].forEach((b) => b.classList.toggle('active', b.dataset.route === r));
   render();
 }
@@ -140,13 +141,13 @@ async function renderHomeWird() {
   const ch = H.challenges.find((c) => c.id === 'daily');
   const steps = [
     { name: 'حفظ جديد', done: !t.newPages.length || t.newPages.every((x) => t.newDone.includes(x)), sub: t.newPages.length ? 'الوجه ' + ar(t.newPages[0]) : 'لا يوجد' },
-    { name: 'مراجعة', done: t.review.every((x) => t.reviewDone.includes(x)), sub: t.review.length ? ar(t.reviewDone.length) + ' من ' + ar(t.review.length) : 'لا يوجد' },
+    { name: 'مراجعة', done: t.review.every((x) => t.reviewDone.includes(x)), sub: !t.review.length ? 'لا يوجد' : t.reviewDone.length ? ar(t.reviewDone.length) + ' من ' + ar(t.review.length) : ar(t.review.length) + ' أوجه' },
     { name: 'تحدي اليوم', done: !!(ch && ch.done), sub: ch && ch.page ? 'الوجه ' + ar(ch.page) : 'بعد أول حفظ' },
   ];
   const next = steps.findIndex((x) => !x.done);
   const doneCount = steps.filter((x) => x.done).length;
   box.innerHTML = `
-    <div class="home-h">تابع وردك <span>${ar(doneCount)} من ${ar(steps.length)}</span></div>
+    <div class="home-h">تابع وردك <span>${doneCount ? ar(doneCount) + ' من ' + ar(steps.length) : 'ما بدأت اليوم'}</span></div>
     <div class="mini-line" style="--done:${(next < 0 ? 1 : Math.max(0, next - 0.5) / (steps.length - 1)) * 66.7}%">
       ${steps.map((x, i) => `<div class="dp ${x.done ? 'past' : i === next ? 'next' : ''}"><i></i><b>${x.name}</b><span>${x.sub}</span></div>`).join('')}
     </div>
@@ -257,13 +258,24 @@ function surahName(n) {
   return s ? s.name : '';
 }
 
+/** تبسيط للبحث: بلا تشكيل، وتوحيد الألف والتاء المربوطة والأرقام. */
+function plain(t) {
+  return String(t)
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[أإآٱٰ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .trim();
+}
+
 function qListHTML(q) {
-  const needle = q.trim();
-  return (surahs || [])
-    .filter((s) => !needle || s.name.includes(needle) || String(s.n) === needle)
+  const needle = plain(q);
+  const all = surahs || [];
+  // اسم السورة مشكول في البيانات؛ نطابق بلا تشكيل. وإن لم تطابق سورة (بحث في الآيات) تبقى القائمة كاملة
+  const hit = all.filter((s) => !needle || plain(s.name).includes(needle) || String(s.n) === needle);
+  return (hit.length ? hit : all)
     .map((s) =>
       `<button class="list-item ${s.n === curSurah ? 'active' : ''}" data-surah="${s.n}">${ar(s.n)}. ${esc(s.name)}<span class="cnt">${ar(s.ayahs)}</span></button>`
-    ).join('') || '<div class="empty" style="padding:24px">لا نتائج</div>';
+    ).join('');
 }
 
 /** يفتح الصفحة التي فيها الآية (وأول السورة إن لم تُحدَّد آية). */
@@ -291,7 +303,7 @@ async function showPage(n) {
     hizbLabel: hizbLabel(p.marks),
     mark: pageMark,
   });
-  window.MushafView.autoFit(box);
+  window.MushafView.autoFit(box, { fitHeight: true });
 
   const inp = document.getElementById('qPage');
   if (inp) inp.value = p.page;
@@ -299,6 +311,8 @@ async function showPage(n) {
   if (js) js.value = String(p.juz);
   [...document.querySelectorAll('[data-surah]')].forEach((b) =>
     b.classList.toggle('active', Number(b.dataset.surah) === curSurah));
+  const act = document.querySelector('#qList .list-item.active');
+  if (act) act.scrollIntoView({ block: 'nearest' });
   const mk = box.querySelector('.marked');
   if (mk) mk.scrollIntoView({ block: 'center' });
   else box.scrollTop = 0;
@@ -444,6 +458,10 @@ function renderSettings() {
             <button class="btn" data-action="reset-mini">إعادة المصغّرة</button>
           </div>
         </div>
+        <div class="row">
+          <div class="ltext"><span class="lbl">تحكم من قائمة سطح المكتب</span><span class="desc">عنصر «ودجتات ذكِّرني» بالزر الأيمن على سطح المكتب (في ويندوز ١١ تحت «إظهار خيارات إضافية»). وتقدر تضغط يمين على أي ودجت مباشرة</span></div>
+          ${sw('desktop-menu', s.desktopMenu !== false)}
+        </div>
       </div>
     </div>
 
@@ -532,6 +550,10 @@ function renderSettings() {
         <div class="row">
           <div class="ltext"><span class="lbl">التشغيل عند بدء ويندوز</span></div>
           ${sw('autostart', s.autoStart)}
+        </div>
+        <div class="row">
+          <div class="ltext"><span class="lbl">وضع التوافق</span><span class="desc">فعّله فقط لو ظهر وميض أو تقطيع في الودجتات. يسري بعد إعادة تشغيل التطبيق</span></div>
+          ${sw('compat', s.compatMode)}
         </div>
         <div class="row">
           <div class="ltext"><span class="lbl">إنهاء التطبيق</span><span class="desc">يوقف التنبيهات والأيقونة</span></div>
@@ -652,6 +674,8 @@ main.addEventListener('change', (e) => {
   if (a === 'adhan-volume') return patch({ adhanVolume: parseFloat(el.value) });
   if (a === 'adhan-enabled') return patch({ adhanEnabled: el.checked });
   if (a === 'autostart') return patch({ autoStart: el.checked });
+  if (a === 'compat') return patch({ compatMode: el.checked });
+  if (a === 'desktop-menu') return patch({ desktopMenu: el.checked });
   if (a === 'mini-enabled') return patch({ miniEnabled: el.checked });
   if (a && a.startsWith('wtoggle-')) return patch({ widgets: { [a.slice(8)]: { enabled: el.checked } } });
   if (a === 'desktop-opacity') return patch({ desktopOpacity: parseFloat(el.value) });

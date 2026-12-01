@@ -22,8 +22,6 @@ body { background: transparent; overflow: hidden; }
   background: linear-gradient(155deg,
     rgba(14, 46, 33, calc(var(--glass) * .78)),
     rgba(5, 20, 14, calc(var(--glass) * .88)));
-  backdrop-filter: blur(30px) saturate(1.5);
-  -webkit-backdrop-filter: blur(30px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, .18);
   box-shadow: 0 6vmin 12vmin -5vmin rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .16);
   text-shadow: 0 1px 3px rgba(0, 0, 0, .35);

@@ -78,7 +78,7 @@ body::before {
   background: var(--glass);
   border: 1px solid var(--glass-line);
   box-shadow: var(--lift);
-  backdrop-filter: blur(18px);
+  /* بلا backdrop-filter: الرسم بلا تسريع عتاد، والتمويه يؤخّر إعادة رسم الكبسولة */
 }
 .side-brand {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -348,3 +348,116 @@ input[type="range"] { width: 150px; accent-color: var(--mint); }
 }
 .chip:hover { border-color: var(--mint); color: var(--mint); }
 @media (max-width: 900px) { .home-row { grid-template-columns: 1fr; } }
+
+/* السمة hidden تغلب أي display في الأصناف (كان شريط «أعد الآية» يحجز مكانًا وهو مخفي) */
+[hidden] { display: none !important; }
+
+/* ───────── صقل: الشاشات العريضة والقصيرة ───────── */
+/* نافذة مكبّرة على شاشة عريضة: المحتوى يبقى بعرض مريح في الوسط */
+.main > * { max-width: 1240px; margin-inline: auto; }
+.split { grid-template-columns: 250px minmax(0, 1fr); }
+.dhikr-text { max-width: 78ch; }
+.list-panel { max-height: calc(100vh - 235px); }
+
+/* نافذة قصيرة: كبسولة التنقّل تنضغط بدل أن تخرج من النافذة */
+@media (max-height: 760px) {
+  .side { padding: 12px 8px 10px; }
+  .side-brand { padding-bottom: 10px; margin-bottom: 6px; font-size: 13px; gap: 3px; }
+  .side-brand img { width: 28px; height: 26px; }
+  .side-nav { gap: 3px; }
+  .side-nav button { padding: 8px 4px 7px; gap: 3px; font-size: 11.5px; }
+  .side-nav button svg { width: 19px; height: 19px; }
+}
+@media (max-height: 690px) {
+  .side-foot { display: none; } /* العدّاد موجود في صفحة المواقيت وفي الودجت */
+}
+@media (max-height: 600px) {
+  .shell { padding: 8px; gap: 10px; }
+  .side { width: 84px; border-radius: 26px; }
+  .side-brand span { display: none; }
+  .side-nav button { padding: 6px 2px 5px; }
+  .main { padding: 16px 22px 24px 14px; }
+  .page-title { font-size: 30px; }
+}
+@media (max-width: 900px) {
+  .split { grid-template-columns: 190px minmax(0, 1fr); }
+  .hero { padding: 22px 22px 20px; }
+  .dp b { font-size: 12.5px; }
+  .dp span { font-size: 11.5px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * طبقة «الشفق»: إحساس مستقبلي — سواد عميق تعبره أشرطة ضوء منسابة
+ * بحافة مضيئة (بألوان الهوية: زمردي → نعناعي)، وزجاج رقيق حافته
+ * العليا تلتقط الضوء. الأزرار الأساسية كبسولات فاتحة مضيئة.
+ * ═══════════════════════════════════════════════════════════════ */
+.theme-dark {
+  --night: #020705;
+  --glass: rgba(255, 255, 255, .035);
+  --glass-2: rgba(255, 255, 255, .065);
+  --glass-line: rgba(255, 255, 255, .085);
+  --glass-line-strong: rgba(255, 255, 255, .16);
+  --ink: #f2f7f4;
+  --ink-soft: #8d9e96;
+  --mint: #9af5cd;
+  --mint-ink: #03140d;
+  --lift: 0 40px 80px -40px rgba(0, 0, 0, .9);
+}
+
+/* أشرطة الضوء: SVG ثابت (بلا حركة — الخلفية لا تشتّت عن المواقيت) */
+body::before {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='a' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2314c98a' stop-opacity='.42'/><stop offset='.55' stop-color='%230a5c40' stop-opacity='.12'/><stop offset='1' stop-color='%23020705' stop-opacity='0'/></linearGradient><linearGradient id='b' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='%231fd69a' stop-opacity='.30'/><stop offset='.6' stop-color='%23084a34' stop-opacity='.08'/><stop offset='1' stop-color='%23020705' stop-opacity='0'/></linearGradient><linearGradient id='e' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%239af5cd' stop-opacity='0'/><stop offset='.35' stop-color='%23c9ffe6' stop-opacity='.95'/><stop offset='.7' stop-color='%2354e0a8' stop-opacity='.7'/><stop offset='1' stop-color='%239af5cd' stop-opacity='0'/></linearGradient><filter id='g' x='-10%25' y='-50%25' width='120%25' height='200%25'><feGaussianBlur stdDeviation='14'/></filter><filter id='s' x='-10%25' y='-50%25' width='120%25' height='200%25'><feGaussianBlur stdDeviation='2.2'/></filter></defs><path d='M-100 640 C 260 420 560 430 860 650 S 1420 900 1700 600 L1700 1100 L-100 1100Z' fill='url(%23a)'/><path d='M-100 640 C 260 420 560 430 860 650 S 1420 900 1700 600' fill='none' stroke='%2336e6a6' stroke-width='10' opacity='.55' filter='url(%23g)'/><path d='M-100 640 C 260 420 560 430 860 650 S 1420 900 1700 600' fill='none' stroke='url(%23e)' stroke-width='2.4' filter='url(%23s)'/><path d='M-100 640 C 260 420 560 430 860 650 S 1420 900 1700 600' fill='none' stroke='url(%23e)' stroke-width='1'/><path d='M-100 330 C 280 520 600 560 900 380 S 1400 80 1700 300 L1700 -100 L-100 -100Z' fill='url(%23b)'/><path d='M-100 330 C 280 520 600 560 900 380 S 1400 80 1700 300' fill='none' stroke='%231fd69a' stroke-width='8' opacity='.4' filter='url(%23g)'/><path d='M-100 330 C 280 520 600 560 900 380 S 1400 80 1700 300' fill='none' stroke='url(%23e)' stroke-width='1.2' opacity='.8'/></svg>") center / cover no-repeat,
+    var(--night);
+}
+:root:not(.theme-dark) body::before { opacity: .5; filter: saturate(.9) brightness(1.25); mix-blend-mode: multiply; }
+.theme-dark body::after {
+  /* تعتيم خفيف فوق الأشرطة حتى يبقى النص أوضح شيء */
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 90% at 60% 40%, rgba(2,7,5,.50), rgba(2,7,5,.78));
+}
+
+/* زجاج بحافة عليا مضيئة */
+.card, .side, .hero, .group, .list-panel, .dhikr, .qresult {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--panel, rgba(10, 18, 15, .62)), var(--panel, rgba(10, 18, 15, .62))) padding-box,
+    linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.05) 38%, rgba(255,255,255,.03)) border-box;
+}
+:root:not(.theme-dark) .card, :root:not(.theme-dark) .side, :root:not(.theme-dark) .hero,
+:root:not(.theme-dark) .group, :root:not(.theme-dark) .list-panel, :root:not(.theme-dark) .dhikr, :root:not(.theme-dark) .qresult {
+  --panel: rgba(255, 255, 255, .72);
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(180deg, rgba(255,255,255,.95), rgba(12,60,40,.10)) border-box;
+}
+.hero {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(31,214,154,.16), transparent 60%) padding-box,
+    linear-gradient(rgba(8, 15, 12, .66), rgba(8, 15, 12, .66)) padding-box,
+    linear-gradient(180deg, rgba(201,255,230,.42), rgba(255,255,255,.04) 45%) border-box;
+}
+:root:not(.theme-dark) .hero {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(18,128,90,.14), transparent 60%) padding-box,
+    linear-gradient(rgba(255,255,255,.78), rgba(255,255,255,.78)) padding-box,
+    linear-gradient(180deg, #fff, rgba(12,60,40,.12)) border-box;
+}
+
+/* العناوين: خط الواجهة العريض (أنظف وأحدث من السيرف) */
+.page-title { font-family: 'Thmanyah Sans', sans-serif; font-weight: 900; font-size: 34px; }
+.hero .nm { font-family: 'Thmanyah Sans', sans-serif; font-weight: 900; font-size: 72px; }
+.home-h, .tsm-h, .side-next .n, .hijri-big { font-family: 'Thmanyah Sans', sans-serif; font-weight: 800; }
+.hero .cd { font-weight: 800; font-size: 60px; letter-spacing: 1px; }
+.theme-dark .hero .cd { text-shadow: 0 0 34px rgba(154, 245, 205, .35); }
+
+/* الفعل الأساسي والقسم النشط: كبسولة فاتحة مضيئة */
+.theme-dark .btn.brand, .theme-dark .side-nav button.active, .theme-dark .seg button.active,
+.theme-dark .list-item.active, .theme-dark .dhikr-count:not(.done) {
+  background: linear-gradient(180deg, #ffffff, #c9ffe6);
+  color: #03140d;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 10px 30px -10px rgba(154, 245, 205, .55);
+}
+.theme-dark .dp.past i { box-shadow: 0 0 12px rgba(154, 245, 205, .6); }
+.theme-dark .day-line::after, .theme-dark .mini-line::after { box-shadow: 0 0 10px rgba(154, 245, 205, .7); }
+.tool-btn, .chip, .city-pill, select, .btn:not(.brand), .search-box, .seg { backdrop-filter: none; }

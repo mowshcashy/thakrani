@@ -87,7 +87,7 @@
 @keyframes tsm-next { 50% { opacity: .45; } }
 .mpage .playing { background: rgba(30,91,134,.16); }
 
-.tsm-board.mushaf-stage { max-height: calc(100vh - 210px); }
+.tsm-board.mushaf-stage { max-height: calc(100vh - 236px); }
 .tsm-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; margin-bottom: 10px; }
 .tsm-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .lg { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
@@ -124,7 +124,7 @@
   display: grid; place-items: center;
 }
 .tsm-ring > div {
-  width: 122px; height: 122px; border-radius: 50%; background: var(--surface);
+  width: 122px; height: 122px; border-radius: 50%; background: var(--night); /* مصمت: الزجاج الشفاف يكشف الحلقة فوق الرقم */
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .tsm-ring b { font-size: 34px; font-weight: 900; color: var(--c); line-height: 1.1; }
@@ -144,3 +144,7 @@
 @media (max-width: 900px) {
   .tsm-grid, .tsm-result { grid-template-columns: 1fr; }
 }
+
+/* محاذاة: بطاقة الإعداد والعمود الجانبي يبدآن وينتهيان على خط واحد */
+.tsm-grid { align-items: stretch; }
+.tsm-side > .card:last-child { flex: 1; }

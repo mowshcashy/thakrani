@@ -18,15 +18,19 @@ const adhkarReminder = require('./adhkar-reminder');
 const dragger = require('./dragger');
 const desktopWidgets = require('./desktop-widgets');
 const asr = require('./asr');
-const hifz = require('./hifz'); // يسجّل بروتوكول zn-asr قبل جاهزية التطبيق
+const hifz = require('./hifz');
+const shellMenu = require('./shell-menu'); // يسجّل بروتوكول zn-asr قبل جاهزية التطبيق
 const ipc = require('./ipc');
 const paths = require('./paths');
 
 const APP_ID = 'com.moath.thakkerni';
 
-// النوافذ الشفافة بلا إطار + تسريع العتاد = وميض/قلتشات على بعض كروت الشاشة.
-// تعطيل التسريع يجعل الرسم مستقرًا (الواجهات خفيفة ولا تحتاج GPU).
-app.disableHardwareAcceleration();
+// تسريع العتاد مفعّل: بدونه يرسم ويندوز ١١ خلفية رمادية وإطارًا حول النوافذ الشفافة
+// (ظهر مربعًا خلف الودجت الدائرية). الوميض القديم كان سببه -webkit-app-region وأُزيل في 1.5.
+// «وضع التوافق» في الإعدادات يعطّله لمن يواجه مشكلة مع كرت الشاشة (يحتاج إعادة تشغيل).
+// ZN_USERDATA يُضبط هنا مبكرًا لأن القراءة تسبق جاهزية التطبيق.
+if (process.env.ZN_USERDATA) app.setPath('userData', process.env.ZN_USERDATA);
+if (store.get('compatMode')) app.disableHardwareAcceleration();
 
 let isQuitting = false;
 let bgReady = false;
@@ -54,7 +58,10 @@ if (!gotLock) {
   // نسخة أخرى تعمل — أبلغها بإظهار الودجت ثم اخرج بهدوء
   app.quit();
 } else {
-  app.on('second-instance', () => windows.showWidget());
+  app.on('second-instance', (_e, argv) => {
+    // أمر من قائمة سطح المكتب (--zn=…)؟ نفّذه؛ وإلا أظهر الودجت كالعادة
+    if (!runShellCommand(shellMenu.parse(argv))) windows.showWidget();
+  });
   app.setAppUserModelId(APP_ID);
   app.whenReady().then(() =>
     init().catch((e) => {
@@ -122,7 +129,14 @@ async function init() {
   // الودجت المصغّر الثابت (إن كان مفعّلًا)
   if (store.get('miniEnabled')) windows.showMini();
   // ودجتات سطح المكتب (تفتح المفعّل منها فقط)
-  desktopWidgets.init({ onChange: () => state.recompute() });
+  desktopWidgets.init({
+    onChange: () => state.recompute(),
+    apply: (patch) => applySettings(patch),
+    openApp: (r) => windows.openApp(r),
+  });
+  // عنصر «ودجتات ذكِّرني» في قائمة الزر الأيمن لسطح المكتب
+  shellMenu.apply(store.get('desktopMenu') !== false);
+  runShellCommand(shellMenu.parse(process.argv)); // شُغّل التطبيق من القائمة وهو مغلق
 
   // خطة الحفظ والتذكير اليومي (بعد صلاة يختارها المستخدم)
   hifz.init({ getSchedule: () => state.schedule, openApp: (r) => windows.openApp(r) });
@@ -191,7 +205,19 @@ async function init() {
           fs.writeFileSync(path.join(process.env.ZN_SHOT_DIR, 'route-' + spec.slice(6) + '.png'), img.toPNG());
           continue;
         }
+        if (spec.startsWith('size:')) {
+          const [sw, sh] = spec.slice(5).split('x').map(Number);
+          w.setContentSize(sw, sh);
+          await new Promise((r) => setTimeout(r, 700));
+          continue;
+        }
+        if (spec.startsWith('wait:')) {
+          await new Promise((r) => setTimeout(r, Number(spec.slice(5))));
+          continue;
+        }
         if (spec.startsWith('shot:')) {
+          w.webContents.invalidate();
+          await new Promise((r) => setTimeout(r, 250));
           const img = await w.webContents.capturePage();
           fs.writeFileSync(path.join(process.env.ZN_SHOT_DIR, spec.slice(5) + '.png'), img.toPNG());
           continue;
@@ -515,6 +541,20 @@ function buildTraySpec(payload) {
 
 // ---------- الإعدادات ----------
 
+/** ينفّذ أمرًا قادمًا من قائمة سطح المكتب. يعيد true إن كان أمرًا معروفًا. */
+function runShellCommand(cmd) {
+  if (!cmd) return false;
+  if (cmd === 'arrange') { desktopWidgets.arrange(); return true; }
+  if (cmd === 'settings') { windows.openApp('settings'); return true; }
+  if (cmd.startsWith('toggle-')) {
+    const kind = cmd.slice(7);
+    const cur = (store.get('widgets') || {})[kind] || {};
+    applySettings({ widgets: { [kind]: { enabled: !cur.enabled } } });
+    return true;
+  }
+  return false;
+}
+
 function applySettings(patch) {
   const before = store.getAll();
   const after = state.setSettings(patch); // يعيد الحساب ويبثّ
@@ -529,6 +569,7 @@ function applySettings(patch) {
   }
   // ودجتات سطح المكتب: فتح/إغلاق/تحجيم حسب الإعدادات (الشفافية تصل للواجهات مع البثّ)
   if (patch && patch.widgets) desktopWidgets.sync();
+  if (patch && typeof patch.desktopMenu === 'boolean') shellMenu.apply(patch.desktopMenu);
   if (patch && patch.adhkarReminder) {
     adhkarReminder.apply(after.adhkarReminder, () => windows.openApp('adhkar'));
   }

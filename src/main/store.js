@@ -26,6 +26,8 @@ const DEFAULTS = {
   iqamaOffset: 10, // دقائق بعد الأذان: 5 | 10 | 15 | 20
   adhanVolume: 1.0,
   autoStart: true,
+  desktopMenu: true, // عنصر «ودجتات ذكِّرني» في قائمة الزر الأيمن لسطح المكتب
+  compatMode: false, // تعطيل تسريع العتاد (يحتاج إعادة تشغيل)
   widgetBounds: null, // {x, y} آخر موضع للودجت
   widgetPinned: false,
   miniEnabled: true, // الودجت المصغّر الثابت الشفاف

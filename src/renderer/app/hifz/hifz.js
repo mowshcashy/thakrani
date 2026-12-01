@@ -194,7 +194,9 @@
           <div class="hz-big"><b>${ar(st.memorized)}</b><span>${pagesWord(st.memorized)} محفوظة · ${ar(st.percent)}٪ من المصحف</span></div>
           <div class="hz-bar"><span style="width:${st.percent}%"></span></div>
           <div class="hz-kpis">
-            <div><b>🔥 ${ar(st.streak)}</b><span>${st.streak === 1 ? 'يوم' : 'أيام'} متتالية</span></div>
+            <div>${st.streak > 0
+              ? `<b>🔥 ${ar(st.streak)}</b><span>${st.streak === 1 ? 'يوم' : st.streak === 2 ? 'يومان' : st.streak <= 10 ? 'أيام' : 'يومًا'} متتالية</span>`
+              : '<b class="hz-nostreak">ابدأ سلسلتك</b><span>سمّع اليوم ليبدأ العدّ</span>'}</div>
             <div>${paceHTML}<span>عن خطتك</span></div>
           </div>
           ${pace ? `<div class="tsm-note">بهذا المعدّل تختم بإذن الله في ${esc(hijri(pace.finishDate))} (بعد ${ar(pace.finishDays)} يوم).</div>` : ''}

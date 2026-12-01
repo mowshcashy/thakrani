@@ -363,16 +363,16 @@
           <button class="btn brand" id="tsmGo">جاهز، ابدأ التسميع</button>
         </div>
       </div>
-      <div class="tsm-live tsm-review-bar"><span id="tsmTimer">٠٠:٠٠</span><span class="tsm-status" id="tsmStatus">اقرأ المقطع وتأمّله، وإذا جهزت ابدأ التسميع. الاستماع يحتاج إنترنت.</span></div>
+      <div class="tsm-live tsm-review-bar"><span id="tsmTimer"></span><span class="tsm-status" id="tsmStatus">اقرأ المقطع وتأمّله، وإذا جهزت ابدأ التسميع. الاستماع يحتاج إنترنت.</span></div>
       <div class="mushaf-stage tsm-board" id="tsmBoard">${pagesHTML(S)}</div>`;
     const box = document.getElementById('tsmBoard');
-    MV.autoFit(box);
+    MV.autoFit(box, { fill: true });
     const t0 = Date.now();
     const tm = setInterval(() => {
       const el = document.getElementById('tsmTimer');
       if (!el || view !== 'review') return clearInterval(tm);
       const s = Math.floor((Date.now() - t0) / 1000);
-      el.textContent = ar(String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'));
+      el.textContent = s < 60 ? ar(s) + ' ث' : ar(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
     }, 1000);
     document.getElementById('tsmReciter').onchange = (e) => { prefs.reciter = e.target.value; savePrefs(); if (player) { stopPlayer(); listen(); } };
     document.getElementById('tsmListen').onclick = () => (player ? stopPlayer() : listen());
@@ -472,7 +472,7 @@
     document.getElementById('tsmFinish').onclick = finish;
     const box = document.getElementById('tsmBoard');
     collectSpans(S, box);
-    MV.autoFit(box);
+    MV.autoFit(box, { fill: true });
     paint();
     paintRetry();
     if (rec) setStatus(rec.paused ? 'متوقّف مؤقتًا' : 'أسمعك…', rec.paused ? 'idle' : 'listen');
@@ -805,6 +805,7 @@
   function renderResult() {
     const S = session;
     const sc = S.sc || score(S);
+    const z = (n) => (n ? ar(n) : '–'); // الصفر العربي نقطة صغيرة تُقرأ خطأ
     const mins = Math.max(1, Math.round((Date.now() - S.startedAt) / 60000));
     const thr = (S.hifz && S.hifz.plan && S.hifz.plan.threshold) || 80;
     const passed = sc.pct >= thr;
@@ -832,11 +833,11 @@
           <div class="tsm-msg">${msg}</div>
           ${kindNote ? `<div class="tsm-kind ${passed ? 'ok' : ''}">${kindNote}</div>` : ''}
           <div class="tsm-stats">
-            <div><b class="ok">${ar(sc.ok)}</b><span>صحيحة</span></div>
-            <div><b class="fixed">${ar(sc.fixed)}</b><span>صحّحتها</span></div>
-            <div><b class="bad">${ar(sc.wrong)}</b><span>خطأ</span></div>
-            <div><b class="miss">${ar(sc.missed)}</b><span>فاتتك</span></div>
-            <div><b class="hint">${ar(sc.hinted)}</b><span>تلميح</span></div>
+            <div><b class="ok">${z(sc.ok)}</b><span>صحيحة</span></div>
+            <div><b class="fixed">${z(sc.fixed)}</b><span>صحّحتها</span></div>
+            <div><b class="bad">${z(sc.wrong)}</b><span>خطأ</span></div>
+            <div><b class="miss">${z(sc.missed)}</b><span>فاتتك</span></div>
+            <div><b class="hint">${z(sc.hinted)}</b><span>تلميح</span></div>
           </div>
           <div class="tsm-note">النموذج أحيانًا يسمع غلط. لو كلمة حمراء وأنت قريتها صح، اضغط عليها.</div>
         </div>
@@ -844,7 +845,7 @@
       </div>`;
     const box = document.getElementById('tsmBoard');
     collectSpans(S, box);
-    MV.autoFit(box);
+    MV.autoFit(box, { fill: true });
     paint();
     box.onclick = async (e) => {
       const el = e.target.closest('.w-bad,.w-miss,.w-ok');

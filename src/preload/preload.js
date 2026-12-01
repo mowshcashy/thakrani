@@ -76,6 +76,7 @@ contextBridge.exposeInMainWorld('zn', {
     end: () => ipcRenderer.send('wdrag:end'),
   },
   widgetFit: (h) => ipcRenderer.invoke('widget:fit', h),
+  widgetMenu: () => ipcRenderer.send('widget:menu'),
   widgetHide: () => ipcRenderer.invoke('widget:hideSelf'),
   widgetsArrange: () => ipcRenderer.invoke('widgets:arrange'),
   widgetReset: (kind) => ipcRenderer.invoke('widgets:reset', kind),

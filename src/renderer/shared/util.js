@@ -29,7 +29,10 @@
     const h = Math.floor(total / 3600);
     const m = Math.floor((total % 3600) / 60);
     const s = total % 60;
-    const parts = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    // بلا ساعات صفرية: الصفر العربي «٠» نقطة، و«٠:٢٠:٠٠» تُقرأ بصعوبة
+    const mm = String(m).padStart(2, '0');
+    const ss = String(s).padStart(2, '0');
+    const parts = h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
     return toArabicDigits(parts);
   }
 
@@ -41,8 +44,9 @@
     const hw = h === 0 ? '' : h === 1 ? 'ساعة' : h === 2 ? 'ساعتان' : h <= 10 ? 'ساعات' : 'ساعة';
     const mw = m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتان' : m <= 10 ? 'دقائق' : 'دقيقة';
     const segs = [];
-    if (h > 0) segs.push(`${toArabicDigits(h)} ${hw}`);
-    segs.push(`${toArabicDigits(m)} ${mw}`);
+    if (h === 0 && m === 0) return 'أقل من دقيقة';
+    if (h > 0) segs.push(h === 1 || h === 2 ? hw : `${toArabicDigits(h)} ${hw}`);
+    if (m > 0) segs.push(m === 1 || m === 2 ? mw : `${toArabicDigits(m)} ${mw}`);
     return segs.join(' و');
   }
 
