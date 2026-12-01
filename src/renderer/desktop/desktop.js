@@ -36,6 +36,7 @@ function render() {
 
   root.innerHTML = `
     <div class="dw">
+      <div class="dw-scene" id="dwScene">${window.Scene.svg(p)}</div>
       <button class="dw-close" data-action="hide" title="إخفاء الودجت">&times;</button>
 
       <div class="dw-head">
@@ -45,10 +46,9 @@ function render() {
       </div>
 
       <div class="dw-next">
-        <div class="lbl">الصلاة القادمة</div>
-        <div class="nm">${esc(p.next.name)}</div>
-        <div class="tm">${esc(window.ZN.formatClock(p.next.time, fmt))}${p.next.isTomorrow ? ' — غدًا' : ''}</div>
+        <div class="lbl">باقي على صلاة ${esc(p.next.name)}${p.next.isTomorrow ? ' (غدًا)' : ''}</div>
         <div class="cd" id="dcd">${window.ZN.formatCountdown(p.next.ts - Date.now())}</div>
+        <div class="tm">${esc(window.ZN.formatClock(p.next.time, fmt))}</div>
       </div>
 
       <div class="dw-strip">
@@ -56,6 +56,7 @@ function render() {
           const isNext = pr.key === nextKey;
           const passed = !isNext && i < nextIdx;
           return `<div class="dw-cell ${isNext ? 'is-next' : ''} ${passed ? 'passed' : ''}">
+            ${window.Scene.icon(pr.key)}
             <div class="n">${esc(pr.name)}</div>
             <div class="t">${esc(window.ZN.formatClock(pr.time, fmt))}</div>
           </div>`;
@@ -68,6 +69,9 @@ function tick() {
   if (!current || !current.next) return;
   const el = document.getElementById('dcd');
   if (el) el.textContent = window.ZN.formatCountdown(current.next.ts - Date.now());
+  // السماء تتحرك مع الوقت
+  const sc = document.getElementById('dwScene');
+  if (sc && Date.now() - (tick.at || 0) > 60000) { tick.at = Date.now(); sc.innerHTML = window.Scene.svg(current); }
 }
 
 root.addEventListener('click', (e) => {

@@ -75,37 +75,29 @@ function renderTimes() {
       <div class="page-eyebrow">${greet}، ${esc(window.ZN.hijriString(p.hijriDate))}</div>
       <div class="page-title">مواقيت اليوم</div>
     </div>
-    <section class="hero">
-      <div class="hero-top">
-        <div>
-          <div class="lbl">الصلاة القادمة</div>
-          <div class="nm">${n ? esc(n.name) : '—'}</div>
-          <div class="tm">${n ? esc(clock(n.time)) : ''}${n && n.isTomorrow ? '<small>غدًا</small>' : ''}</div>
-        </div>
-        <div class="hero-cd">
-          <div class="cd" id="cd">${n ? window.ZN.formatCountdown(n.ts - Date.now()) : ''}</div>
-          <div class="words" id="cdw">${n ? esc(window.ZN.formatCountdownWords(n.ts - Date.now())) : ''}</div>
-          ${iq ? `<div class="iq">إقامة ${esc(iq.name || '')} بعد <b id="iqcd">${window.ZN.formatCountdown(iq.ts - Date.now())}</b></div>` : ''}
-        </div>
+    <section class="hero scene-hero">
+      <div class="scene" id="heroScene">${window.Scene.svg(p)}</div>
+      <div class="sh-top">
+        <button class="city-pill" data-action="goto-settings">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.500 2.500 0 1 1 12 6a2.500 2.500 0 0 1 0 5.500z"/></svg>
+          ${esc(p.city)}
+        </button>
+        <span class="sh-date">${esc(window.ZN.gregorianString(p.gregorianDate))}</span>
       </div>
-      <div class="day-line" style="--done:${(done * (100 - 100 / rows.length)).toFixed(1)}%">
+      <div class="sh-mid">
+        <div class="lbl">${n ? `باقي على صلاة ${esc(n.name)}${n.isTomorrow ? ' (غدًا)' : ''}` : ''}</div>
+        <div class="cd" id="cd">${n ? window.ZN.formatCountdown(n.ts - Date.now()) : ''}</div>
+        <div class="words" id="cdw">${n ? esc(window.ZN.formatCountdownWords(n.ts - Date.now())) : ''}</div>
+        ${iq ? `<div class="iq">إقامة ${esc(iq.name || '')} بعد <b id="iqcd">${window.ZN.formatCountdown(iq.ts - Date.now())}</b></div>` : ''}
+      </div>
+      <div class="sh-row">
         ${rows.map((pr, i) => `
-          <div class="dp ${pr.isSunrise ? 'sunrise' : ''} ${i < nextIdx ? 'past' : i === nextIdx ? 'next' : ''}">
-            <i></i><b>${esc(pr.name)}</b><span>${esc(clock(pr.time))}</span>
+          <div class="sh-cell ${i < nextIdx ? 'past' : i === nextIdx ? 'next' : ''}">
+            ${window.Scene.icon(pr.isSunrise ? 'sunrise' : pr.key)}
+            <b>${esc(pr.name)}</b><span>${esc(clock(pr.time))}</span>
           </div>`).join('')}
       </div>
     </section>
-    <div class="meta-row">
-      <div>
-        <div class="hijri-big">${esc(window.ZN.hijriString(p.hijriDate))}</div>
-        <div class="greg-sm">${esc(window.ZN.gregorianString(p.gregorianDate))}، مواقيت أم القرى الرسمية</div>
-      </div>
-      <button class="city-pill" data-action="goto-settings">
-        <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
-        ${esc(p.city)}
-      </button>
-    </div>
-    <section class="card sky" id="sky">${window.Sky.html(p, clock)}</section>
     <div class="home-row">
       <section class="card home-wird" id="homeWird"></section>
       <section class="card home-quick">
@@ -718,6 +710,8 @@ function tick() {
   const iqcd = document.getElementById('iqcd');
   if (iq && iqcd) iqcd.textContent = window.ZN.formatCountdown(iq.ts - Date.now());
   // السماء: موضع الشمس/القمر يتحدّث كل نصف دقيقة
+  const hs = document.getElementById('heroScene');
+  if (hs && Date.now() - (tick.sceneAt || 0) > 60000) { tick.sceneAt = Date.now(); hs.innerHTML = window.Scene.svg(state); }
   const sky = document.getElementById('sky');
   if (sky && Date.now() - (tick.skyAt || 0) > 30000) { tick.skyAt = Date.now(); sky.innerHTML = window.Sky.html(state, clock); }
   // بطاقة الشريط الجانبي
